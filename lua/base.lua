@@ -1,5 +1,3 @@
-vim.cmd('autocmd!')
-
 vim.g.mapleader = ' '
 
 vim.keymap.set({ 'n', 'x' }, 's', '<Nop>')
@@ -63,11 +61,16 @@ vim.opt.showmode = false
 vim.opt.cursorline = true
 vim.opt.cmdwinheight = 15
 
-vim.opt.timeoutlen = 100
+vim.opt.timeoutlen = 300
+vim.opt.timeout = true
 vim.opt.updatetime = 50
 
--- Add asterisks in block comments
-vim.opt.formatoptions:append { 'r' }
+-- Add asterisks in block comments. Must be per-buffer: ftplugins reset
+-- 'formatoptions', so a global append here would be discarded.
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('knix-formatoptions', {}),
+  callback = function() vim.opt_local.formatoptions:append('r') end,
+})
 
 vim.opt.signcolumn = 'yes'
 
@@ -86,9 +89,4 @@ vim.cmd [[ autocmd QuickFixCmdPost    l* nested lwindow ]]
 -- vim.o.foldminlines = 10
 -- vim.o.foldnestmax = 3
 --
-vim.cmd [[
-set fillchars=vert:│
-
-highlight WinSeparator guifg=#c5c9c7 guibg=NONE
-set winhighlight=VertSplit:WinSeparator
-]]
+vim.opt.fillchars:append { vert = '│' }

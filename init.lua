@@ -1,7 +1,7 @@
 require('base')
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   vim.fn.system({
     "git",
     "clone",
@@ -19,19 +19,12 @@ local plugins = {
     ft = "k1",
   },
   {
+    "sindrets/diffview.nvim"
+  },
+  {
     'yorickpeterse/nvim-grey',
-    enabled = false,
     lazy = false,
-    dependencies = { "nvim-telescope/telescope.nvim" },
-    config = function()
-      local grey_bg_light = '#ececec'
-      local yellow = '#f9db70'
-
-      vim.cmd("colorscheme grey")
-      vim.opt.guicursor = "n-v-c:block-Cursor,i-ci-ve:ver25-Cursor,r-cr:hor20-Cursor,o:hor50-Cursor"
-      vim.api.nvim_set_hl(0, 'CursorLine', { bg = grey_bg_light })
-      vim.api.nvim_set_hl(0, 'Cursor', { bg = yellow })
-    end
+    priority = 1000,
   },
   {
     "j-hui/fidget.nvim",
@@ -95,33 +88,6 @@ local plugins = {
     },
   },
 
-  {
-    'neovim/nvim-lspconfig',
-    lazy = true,
-    config = function()
-      local format_on_save = false
-      if format_on_save then
-        vim.api.nvim_create_autocmd('LspAttach', {
-          callback = function(args)
-            local client = vim.lsp.get_client_by_id(args.data.client_id)
-            if not client then return end
-            if client.supports_method('textDocument/formatting') then
-              vim.api.nvim_create_autocmd('BufWritePre', {
-                buffer = args.buf,
-                callback = function()
-                  vim.lsp.buf.format({
-                    bufnr = args.buf,
-                    id = client.id,
-                    async = false
-                  })
-                end
-              })
-            end
-          end
-        })
-      end
-    end
-  },
   {
     'zbirenbaum/copilot.lua',
     cmd = "Copilot",
@@ -208,76 +174,47 @@ local plugins = {
       })
     end
   },
-  {
-    "jake-stewart/multicursor.nvim",
-    branch = "1.0",
-    config = function()
-      local mc = require("multicursor-nvim")
-      mc.setup()
-
-      local set = vim.keymap.set
-
-      -- Add or skip cursor above/below the main cursor.
-      set({"n", "x"}, "<leader>K", function() mc.lineAddCursor(-1) end)
-      set({"n", "x"}, "<leader>J", function() mc.lineAddCursor(1) end)
-      set({"n", "x"}, "<leader>K", function() mc.lineSkipCursor(-1) end)
-      set({"n", "x"}, "<leader>J", function() mc.lineSkipCursor(1) end)
-
-      -- Add or skip adding a new cursor by matching word/selection
-      set({"n", "x"}, "<leader>N", function() mc.matchAddCursor(1) end)
-      set({"n", "x"}, "<leader>s", function() mc.matchSkipCursor(1) end)
-      set({"n", "x"}, "<leader>N", function() mc.matchAddCursor(-1) end)
-      set({"n", "x"}, "<leader>S", function() mc.matchSkipCursor(-1) end)
-
-      -- Mappings defined in a keymap layer only apply when there are
-      -- multiple cursors. This lets you have overlapping mappings.
-      mc.addKeymapLayer(function(layerSet)
-
-        -- Select a different cursor as the main one.
-        layerSet({"n", "x"}, "<left>", mc.prevCursor)
-        layerSet({"n", "x"}, "<right>", mc.nextCursor)
-
-        layerSet({"n", "x"}, "<C-h>", mc.prevCursor)
-        layerSet({"n", "x"}, "<C-l>", mc.nextCursor)
-        layerSet({"n", "x"}, "<C-k>", mc.prevCursor)
-        layerSet({"n", "x"}, "<C-j>", mc.nextCursor)
-
-        -- Disable and enable cursors.
-        set({"n", "x"}, "<c-q>", mc.toggleCursor)
-
-
-        -- Align cursor columns.
-        set("n", "<leader>a", mc.alignCursors)
-
-        -- Delete the main cursor.
-        layerSet({"n", "x"}, "<leader>x", mc.deleteCursor)
-
-        -- Enable and clear cursors using escape.
-        layerSet("n", "<esc>", function()
-          if not mc.cursorsEnabled() then
-            mc.enableCursors()
-          else
-            mc.clearCursors()
-          end
-        end)
-      end)
-
-      -- Customize how cursors look.
-      local hl = vim.api.nvim_set_hl
-      hl(0, "MultiCursorCursor", { reverse = true })
-      hl(0, "MultiCursorVisual", { link = "Visual" })
-      hl(0, "MultiCursorSign", { link = "SignColumn"})
-      hl(0, "MultiCursorMatchPreview", { link = "Search" })
-      hl(0, "MultiCursorDisabledCursor", { reverse = true })
-      hl(0, "MultiCursorDisabledVisual", { link = "Visual" })
-      hl(0, "MultiCursorDisabledSign", { link = "SignColumn"})
-    end
-  }
 }
 
-require("lazy").setup(plugins, opts)
+require("lazy").setup(plugins)
 
-vim.cmd.colorscheme("expedition33")
+local default_guicursor = vim.o.guicursor
+
+-- Theme: expedition33 when 'background' is dark, grey when light.
+-- Toggle with <leader>tb, or :set background=light / :set background=dark.
+local function apply_theme()
+  if vim.o.background == "light" then
+    vim.cmd.colorscheme("grey")
+    vim.opt.guicursor = "n-v-c:block-Cursor,i-ci-ve:ver25-Cursor,r-cr:hor20-Cursor,o:hor50-Cursor"
+    vim.api.nvim_set_hl(0, 'CursorLine', { bg = '#ececec' })
+    vim.api.nvim_set_hl(0, 'Cursor', { bg = '#f9db70' })
+    -- grey uses a flat #cccccc for all git signs; give hunks real colors
+    vim.api.nvim_set_hl(0, 'GitSignsAdd', { fg = '#1C5708' })
+    vim.api.nvim_set_hl(0, 'GitSignsChange', { fg = '#b37f02' })
+    vim.api.nvim_set_hl(0, 'GitSignsDelete', { fg = '#c4331d' })
+    vim.api.nvim_set_hl(0, 'GitSignsStagedAdd', { fg = '#1C5708' })
+    vim.api.nvim_set_hl(0, 'GitSignsStagedChange', { fg = '#b37f02' })
+    vim.api.nvim_set_hl(0, 'GitSignsStagedDelete', { fg = '#c4331d' })
+    vim.api.nvim_set_hl(0, 'MiniDiffSignAdd', { fg = '#1C5708' })
+    vim.api.nvim_set_hl(0, 'MiniDiffSignChange', { fg = '#b37f02' })
+    vim.api.nvim_set_hl(0, 'MiniDiffSignDelete', { fg = '#c4331d' })
+  else
+    vim.cmd.colorscheme("expedition33")
+    vim.opt.guicursor = default_guicursor
+  end
+end
+
+apply_theme()
+
+vim.api.nvim_create_autocmd("OptionSet", {
+  pattern = "background",
+  group = vim.api.nvim_create_augroup("knix-theme", {}),
+  callback = apply_theme,
+})
+
+vim.keymap.set("n", "<leader>tb", function()
+  vim.o.background = vim.o.background == "dark" and "light" or "dark"
+end, { desc = "Toggle light/dark background" })
 
 require('globals')
 
@@ -304,7 +241,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 vim.lsp.config('*', {
-  -- capabilities = capabilities,
   on_attach = on_attach
 })
 vim.lsp.enable('rust_analyzer')
@@ -322,7 +258,8 @@ local run_in_term = function(prefix)
     vim.bo.bufhidden = "hide"
     vim.bo.swapfile = false
     vim.b.no_auto_close = true
-    vim.fn.termopen(cmd, {
+    vim.fn.jobstart(cmd, {
+      term = true,
       on_stdout = function()
         vim.schedule(function()
           vim.cmd [[ stopinsert ]]
@@ -335,5 +272,6 @@ local run_in_term = function(prefix)
 end
 
 vim.api.nvim_create_user_command("R", run_in_term(""), { nargs = "+", complete = "shellcmdline" })
-vim.keymap.set('n', '<leader>j', function() vim.api.nvim_feedkeys(":C just ", "t", false) end, {})
+vim.keymap.set('n', '<leader>j', function() vim.api.nvim_feedkeys(":C just ", "t", false) end,
+  { desc = "Start a :C just command" })
 vim.api.nvim_create_user_command("J", run_in_term("just "), { nargs = "+", complete = "shellcmdline" })

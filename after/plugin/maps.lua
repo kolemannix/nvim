@@ -135,7 +135,7 @@ require('mini.clue').setup({
     require('mini.clue').gen_clues.z(),
     { mode = 'n', keys = '<leader>b', desc = '+Buffers' },
     { mode = 'n', keys = '<leader>t', desc = '+Tasks' },
-    { mode = 's', keys = '<leader>s', desc = '+Show' },
+    { mode = 'n', keys = '<leader>s', desc = '+Show' },
     { mode = 'n', keys = ']',         desc = '+Next' },
     { mode = 'n', keys = '[',         desc = '+Prev' },
   },
@@ -173,11 +173,6 @@ vim.keymap.set('n', 'x', '"_x', opts)
 
 function ts_grep_from_dir(dir)
   require('telescope.builtin').live_grep({ cwd = dir })
-end
-
-function ts_grep_from_buffer_dir()
-  local buf_dir = require('telescope.utils').buffer_dir()
-  ts_grep_from_dir(buf_dir)
 end
 
 local tk = require('telekasten')
@@ -258,6 +253,7 @@ vim.keymap.set("n", "]g",         "<cmd>Gitsigns next_hunk<cr>",                
 vim.keymap.set("n", "[g",         "<cmd>Gitsigns prev_hunk<cr>",                                 named_opts("Prev hunk"))
 vim.keymap.set("n", "<leader>gz", '<cmd>Gitsigns reset_hunk<CR>')
 vim.keymap.set("n", "<leader>gg", "<cmd>term lazygit<CR>",                                       named_opts("open lazy[g]it"))
+vim.keymap.set("n", "<leader>gd", "<cmd>DiffviewOpen<CR>",                                       named_opts("open [d]iffview"))
 
 vim.keymap.set("n", "<leader>?",  require('telescope.builtin').command_history,                  named_opts("Command history"))
 
@@ -265,12 +261,10 @@ vim.keymap.set('n', 'gf',         '<cmd>vsplit<cr>gF',                          
 vim.keymap.set('n', '<leader>nc', '<cmd>silent grep! -Tsh -Tmd nocommit<cr>',                    named_opts("Review [n][c]ommits"))
 
 -- Compile mode mappings
-package.loaded['compile-mode'] = nil; require('compile-mode').reset()
 local compile = require('compile-mode')
 
-vim.keymap.set("n", "<leader>c", require('compile-mode').command, named_opts("Run a command"))
-vim.keymap.set("n", "<leader>r", require('compile-mode').recompile, named_opts("Re-run last command"))
-vim.keymap.set('n', '<leader>Cb', require('compile-mode').scroll_to_bottom,
-  named_opts("Scroll compile buffer to [b]ottom"))
-vim.keymap.set('n', '<leader>Ct', require('compile-mode').toggle_window, named_opts("[T]oggle compile buffer"))
-vim.keymap.set('n', '<leader>CR', require('compile-mode').reset, named_opts("Reset"))
+vim.keymap.set('n', '<leader>c', compile.command, named_opts("Run a command"))
+vim.keymap.set('n', '<leader>r', compile.recompile, named_opts("Re-run last command"))
+vim.keymap.set('n', '<leader>Cb', compile.scroll_to_bottom, named_opts("Scroll compile buffer to [b]ottom"))
+vim.keymap.set('n', '<leader>Ct', compile.toggle_window, named_opts("[T]oggle compile buffer"))
+vim.keymap.set('n', '<leader>CR', compile.reset, named_opts("Reset"))

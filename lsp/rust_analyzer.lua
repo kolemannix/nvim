@@ -48,5 +48,4 @@ return {
      },
    }
  },
- capabilities = capabilities,
 }

@@ -1,4 +1,7 @@
-on_attach = function(client, bufnr)
+-- Buffer-local LSP keymaps, applied from the wildcard vim.lsp.config in
+-- init.lua (and directly by lsp/clangd.lua). Kept as a module rather than a
+-- global so callers do not depend on when after/plugin/ happens to be sourced.
+return function(client, bufnr)
   local function named_opts(desc)
     return { noremap = true, silent = true, desc = desc, buffer = bufnr }
   end
@@ -26,12 +29,3 @@ on_attach = function(client, bufnr)
   vim.keymap.set("n", "<leader>lf", vim.lsp.buf.format, named_opts("[l]sp [f]ormat"))
   vim.keymap.set("i", "<C-h>", vim.lsp.buf.signature_help, named_opts("[H]elp signature"))
 end
-
-vim.diagnostic.config({
-  -- Keep underlines: the old publishDiagnostics handler override set
-  -- underline = false but never actually applied, so this is the
-  -- behaviour that was always in effect.
-  underline = true,
-  virtual_text = false,
-  -- virtual_text = { spacing = 2, severity = { min = vim.diagnostic.severity.ERROR } },
-})

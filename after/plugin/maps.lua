@@ -141,7 +141,7 @@ require('mini.clue').setup({
   },
 })
 
-function named_opts(desc)
+local function named_opts(desc)
   return { noremap = true, silent = true, desc = desc }
 end
 
@@ -171,7 +171,7 @@ vim.keymap.set('n', '<C-u>', '<C-u>zz', named_opts("Page up (centered)"))
 -- Do not yank with x
 vim.keymap.set('n', 'x', '"_x', opts)
 
-function ts_grep_from_dir(dir)
+local function ts_grep_from_dir(dir)
   require('telescope.builtin').live_grep({ cwd = dir })
 end
 
@@ -225,7 +225,7 @@ vim.keymap.set('n', '<leader><tab>',
 -- vim.keymap.set('n', '<leader>Dt', dap.repl.toggle, named_opts('Toggle debug repl'))
 
 -- <leader>h for help
-function edit_neovim()
+local function edit_neovim()
   require('telescope.builtin').find_files {
     hidden = true,
     cwd = vim.fn.stdpath("config"),
@@ -233,7 +233,7 @@ function edit_neovim()
   }
 end
 
-vim.keymap.set('n', '<leader>ho', '<cmd>lua edit_neovim()<cr>', named_opts('[O]pen config dir'))
+vim.keymap.set('n', '<leader>ho', edit_neovim, named_opts('[O]pen config dir'))
 vim.keymap.set('n', '<leader>hs', '<cmd>source %<cr>', named_opts('Source current buffer'))
 vim.keymap.set('n', '<leader>hx', ':.lua<cr>', named_opts('e[x]ecute line lua'))
 vim.keymap.set('v', '<leader>hx', ':.lua<cr>', named_opts('e[x]ecute selection lua'))

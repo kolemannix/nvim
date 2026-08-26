@@ -1,5 +1,7 @@
 require('base')
 
+local on_attach = require('lsp-attach')
+
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
   vim.fn.system({
@@ -162,7 +164,8 @@ local plugins = {
     end,
     config = function(self, metals_config)
 
-      vim.keymap.set('n', '<leader>M', require('telescope').extensions.metals.commands, named_opts('Metals command picker'))
+      vim.keymap.set('n', '<leader>M', require('telescope').extensions.metals.commands,
+        { noremap = true, silent = true, desc = 'Metals command picker' })
 
       local nvim_metals_group = vim.api.nvim_create_augroup("nvim-metals", { clear = true })
       vim.api.nvim_create_autocmd("FileType", {
@@ -238,6 +241,15 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end
     return nil
   end,
+})
+
+vim.diagnostic.config({
+  -- Keep underlines: the old publishDiagnostics handler override set
+  -- underline = false but never actually applied, so this is the
+  -- behaviour that was always in effect.
+  underline = true,
+  virtual_text = false,
+  -- virtual_text = { spacing = 2, severity = { min = vim.diagnostic.severity.ERROR } },
 })
 
 vim.lsp.config('*', {

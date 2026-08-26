@@ -28,7 +28,10 @@ on_attach = function(client, bufnr)
 end
 
 vim.diagnostic.config({
-  underline = false,
+  -- Keep underlines: the old publishDiagnostics handler override set
+  -- underline = false but never actually applied, so this is the
+  -- behaviour that was always in effect.
+  underline = true,
   virtual_text = false,
   -- virtual_text = { spacing = 2, severity = { min = vim.diagnostic.severity.ERROR } },
 })

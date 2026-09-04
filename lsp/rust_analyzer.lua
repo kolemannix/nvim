@@ -6,7 +6,7 @@ return {
  settings = {
    ["rust-analyzer"] = {
      cargo = {
-       features = "all"
+       -- features = "all"
      },
      -- enable clippy on save
      hover = {

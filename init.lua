@@ -103,7 +103,9 @@ local plugins = {
             accept = "<C-CR>",
             accept_word = false,
             accept_line = false,
-            next = "<tab>",
+            -- next is bound below in a shared <Tab> map: copilot's own
+            -- buffer-local <Tab> would shadow the global vim.snippet jump.
+            next = false,
             prev = false,
             dismiss = "<C-e>",
           }
@@ -221,6 +223,20 @@ end, { desc = "Toggle light/dark background" })
 
 require('globals')
 
+-- <Tab>: jump to the next snippet tabstop, else cycle copilot suggestions,
+-- else a literal tab. Replaces nvim's default snippet-only <Tab> map.
+vim.keymap.set({ 'i', 's' }, '<Tab>', function()
+  if vim.snippet.active({ direction = 1 }) then
+    return '<Cmd>lua vim.snippet.jump(1)<CR>'
+  end
+  local client = package.loaded['copilot.client']
+  if client and client.buf_is_attached(0) then
+    require('copilot.suggestion').next()
+    return '<Ignore>'
+  end
+  return '<Tab>'
+end, { expr = true, silent = true, desc = 'Snippet jump / copilot next / tab' })
+
 vim.api.nvim_create_autocmd("LspAttach", {
   desc = "Setup LSP stuff",
   group = vim.api.nvim_create_augroup("knix-lsp", {}),
@@ -231,7 +247,38 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local client = assert(vim.lsp.get_client_by_id(client_id))
     if client:supports_method("textDocument/completion") then
       vim["bo"][buf]["omnifunc"] = "v:lua.vim.lsp.omnifunc"
-      vim.lsp.completion.enable(true, client.id, buf, { autotrigger = false })
+      vim.lsp.completion.enable(true, client.id, buf, { autotrigger = true })
+    end
+    if client:supports_method("textDocument/signatureHelp") then
+      local provider = client.server_capabilities.signatureHelpProvider or {}
+      local trigger_chars = {}
+      for _, c in ipairs(provider.triggerCharacters or {}) do trigger_chars[c] = true end
+      for _, c in ipairs(provider.retriggerCharacters or {}) do trigger_chars[c] = true end
+      if next(trigger_chars) then
+        local group = vim.api.nvim_create_augroup("knix-signature-" .. client_id .. "-" .. buf, {})
+        vim.api.nvim_create_autocmd("InsertCharPre", {
+          group = group,
+          buffer = buf,
+          callback = function()
+            if trigger_chars[vim.v.char] then
+              -- focusable=false: retriggering (e.g. the next ',') would
+              -- otherwise jump the cursor into the float via focus_id.
+              vim.schedule(function()
+                vim.lsp.buf.signature_help({ focusable = false, silent = true, max_height = 12 })
+              end)
+            end
+          end,
+        })
+        vim.api.nvim_create_autocmd("LspDetach", {
+          buffer = buf,
+          callback = function(dev)
+            if dev.data.client_id == client_id then
+              pcall(vim.api.nvim_del_augroup_by_id, group)
+              return true
+            end
+          end,
+        })
+      end
     end
     -- if client:supports_method("textDocument/codeLens") then
     --   vim.lsp.codelens.enable(true, { bufnr = buf, client = client.id })

@@ -17,6 +17,20 @@ vim.opt.sessionoptions = 'curdir,folds,globals,help,tabpages,terminal,winsize'
 vim.opt.completeopt = 'menu,menuone,noselect,noinsert'
 vim.opt.pumheight = 10                          -- max items shown in popup menu
 
+-- Completion popup: <CR> accepts the selection. Paging without inserting is
+-- native <Down>/<Up>; <C-n>/<C-p> cannot be remapped here (keys valid in
+-- CTRL-X mode bypass mappings while the pum is open) and always insert.
+vim.keymap.set('i', '<CR>', function()
+  if vim.fn.pumvisible() == 1 then
+    if vim.fn.complete_info({ 'selected' }).selected ~= -1 then
+      return '<C-y>'
+    end
+    -- complete()-driven pums (vim.lsp.completion) swallow a bare <CR>
+    return '<C-e><CR>'
+  end
+  return '<CR>'
+end, { expr = true, desc = 'Accept completion' })
+
 vim.opt.laststatus = 3
 
 vim.wo.number = false
@@ -63,6 +77,8 @@ vim.opt.grepprg = "rg --type-add 'k1:*.k1' --vimgrep --smart-case"
 -- For Neovide
 vim.opt.guifont = { "JetBrainsMonoNL Nerd Font", ":h12" }
 vim.g.neovide_scale_factor = 1.5
+vim.g.neovide_scroll_animation_length = 0.15
+vim.g.neovide_cursor_vfx_mode = "railgun"
 
 vim.cmd [[ au BufRead,BufNewFile *.k1 set syntax=rust ]]
 

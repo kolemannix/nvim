@@ -189,7 +189,7 @@ local default_guicursor = vim.o.guicursor
 -- Toggle with <leader>tb, or :set background=light / :set background=dark.
 local function apply_theme()
   if vim.o.background == "light" then
-    vim.cmd.colorscheme("grey")
+    vim.cmd.colorscheme("k1")
     vim.opt.guicursor = "n-v-c:block-Cursor,i-ci-ve:ver25-Cursor,r-cr:hor20-Cursor,o:hor50-Cursor"
     vim.api.nvim_set_hl(0, 'CursorLine', { bg = '#ececec' })
     vim.api.nvim_set_hl(0, 'Cursor', { bg = '#f9db70' })
@@ -204,7 +204,7 @@ local function apply_theme()
     vim.api.nvim_set_hl(0, 'MiniDiffSignChange', { fg = '#b37f02' })
     vim.api.nvim_set_hl(0, 'MiniDiffSignDelete', { fg = '#c4331d' })
   else
-    vim.cmd.colorscheme("expedition33")
+    vim.cmd.colorscheme("k1")
     vim.opt.guicursor = default_guicursor
   end
 end

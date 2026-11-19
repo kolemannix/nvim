@@ -41,7 +41,6 @@ vim.opt.expandtab = true
 vim.opt.scrolloff = 10
 vim.opt.sidescrolloff = 10
 vim.opt.shell = 'zsh'
-vim.opt.backupskip = '/tmp/*,/private/tmp/*'
 vim.opt.swapfile = false
 vim.opt.inccommand = 'split'
 vim.opt.ignorecase = true

@@ -238,7 +238,7 @@ vim.keymap.set('n', '<leader>hs', '<cmd>source %<cr>', named_opts('Source curren
 vim.keymap.set('n', '<leader>hx', ':.lua<cr>', named_opts('e[x]ecute line lua'))
 vim.keymap.set('v', '<leader>hx', ':.lua<cr>', named_opts('e[x]ecute selection lua'))
 -- vim.keymap.set('n', '<leader>hr', '<cmd>lua <c-r>*<cr>', named_opts('Run yanked'))
-vim.keymap.set('n', '<leader>h/', function() ts_grep_from_dir('~/.config/nvim') end, named_opts('Grep config dir'))
+vim.keymap.set('n', '<leader>h/', function() ts_grep_from_dir(vim.fn.stdpath("config")) end, named_opts('Grep config dir'))
 vim.keymap.set('n', '<leader>hh', require('telescope.builtin').help_tags, named_opts('Help'))
 
 -- Toggle the quickfix window with tab
@@ -254,6 +254,8 @@ vim.keymap.set("n", "[g",         "<cmd>Gitsigns prev_hunk<cr>",                
 vim.keymap.set("n", "<leader>gz", '<cmd>Gitsigns reset_hunk<CR>')
 vim.keymap.set("n", "<leader>gg", "<cmd>term lazygit<CR>",                                       named_opts("open lazy[g]it"))
 vim.keymap.set("n", "<leader>gd", "<cmd>DiffviewOpen<CR>",                                       named_opts("open [d]iffview"))
+vim.keymap.set("n", "<leader>gh", "<cmd>DiffviewFileHistory %<CR>",                              named_opts("[d]iffview [h]istory"))
+vim.keymap.set("n", "<leader>gq", "<cmd>DiffviewClose<CR>",                                      named_opts("close [d]iffview"))
 
 vim.keymap.set("n", "<leader>?",  require('telescope.builtin').command_history,                  named_opts("Command history"))
 
